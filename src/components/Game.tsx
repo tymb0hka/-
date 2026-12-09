@@ -109,7 +109,7 @@ export default function Game({ settings, onExit }: Props) {
           [capturedPiece.color]: [...c[capturedPiece.color], capturedPiece],
         }));
       }
-      if (settings.timerEnabled) {
+      if (settings.timerEnabled && (settings.opponent === "human" || current.turn === humanColor)) {
         setClock((cl) => ({
           ...cl,
           [current.turn]: cl[current.turn] + settings.increment * 1000,
@@ -165,6 +165,7 @@ export default function Game({ settings, onExit }: Props) {
     const id = window.setInterval(() => {
       setClock((cl) => {
         const key = stateRef.current.turn;
+        if (settings.opponent === "ai" && key !== humanColor) return cl;
         const nextVal = cl[key] - 100;
         if (nextVal <= 0) {
           setResult({ type: "timeout", winner: opposite(key) });
@@ -279,7 +280,7 @@ export default function Game({ settings, onExit }: Props) {
     name: nameFor(color),
     color,
     active: playing && state.turn === color,
-    clock: settings.timerEnabled ? clock[color] : null,
+    clock: settings.timerEnabled && (settings.opponent === "human" || color === humanColor) ? clock[color] : null,
     captured: color === "w" ? captured.b : captured.w,
     advantage: color === "w" ? Math.max(0, material.diff) : Math.max(0, -material.diff),
   });
